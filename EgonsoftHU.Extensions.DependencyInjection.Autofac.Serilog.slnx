@@ -8,19 +8,5 @@
     <File Path="LICENSE" />
     <File Path="README.md" />
   </Folder>
-  <Folder Name="/01_Common/">
-    <Project Path="test/EgonsoftHU.Extensions.Logging.Serilog.Autofac.UnitTests/EgonsoftHU.Extensions.Logging.Serilog.Autofac.UnitTests.csproj" />
-  </Folder>
-  <Folder Name="/02_Autofac_v4_9_4/">
-    <Project Path="src/EgonsoftHU.Extensions.Logging.Serilog.AutofacV4/EgonsoftHU.Extensions.Logging.Serilog.AutofacV4.csproj" />
-    <Project Path="test/EgonsoftHU.Extensions.Logging.Serilog.AutofacV4.UnitTests/EgonsoftHU.Extensions.Logging.Serilog.AutofacV4.UnitTests.csproj" />
-  </Folder>
-  <Folder Name="/02_Autofac_v5_2_0/">
-    <Project Path="src/EgonsoftHU.Extensions.Logging.Serilog.AutofacV5/EgonsoftHU.Extensions.Logging.Serilog.AutofacV5.csproj" />
-    <Project Path="test/EgonsoftHU.Extensions.Logging.Serilog.AutofacV5.UnitTests/EgonsoftHU.Extensions.Logging.Serilog.AutofacV5.UnitTests.csproj" />
-  </Folder>
-  <Folder Name="/02_Autofac_v6_3_0/">
-    <Project Path="src/EgonsoftHU.Extensions.Logging.Serilog.AutofacV6/EgonsoftHU.Extensions.Logging.Serilog.AutofacV6.csproj" />
-    <Project Path="test/EgonsoftHU.Extensions.Logging.Serilog.AutofacV6.UnitTests/EgonsoftHU.Extensions.Logging.Serilog.AutofacV6.UnitTests.csproj" />
-  </Folder>
+  <Project Path="src/EgonsoftHU.Extensions.DependencyInjection.Autofac.Serilog/EgonsoftHU.Extensions.DependencyInjection.Autofac.Serilog.csproj" />
 </Solution>

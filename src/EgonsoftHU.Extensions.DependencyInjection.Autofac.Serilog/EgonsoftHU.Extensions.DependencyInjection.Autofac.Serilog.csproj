@@ -1,0 +1,40 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;netstandard2.1;net472;net8.0;net9.0;net10.0</TargetFrameworks>
+  </PropertyGroup>
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>EgonsoftHU.Extensions.DependencyInjection.Autofac.Serilog</PackageId>
+    <VersionPrefix>10.0.0</VersionPrefix>
+    <!--
+    <VersionSuffix>$([System.String]::Format('prerelease-{0:000}-{1:0000}', $([System.DateTime]::Now.DayOfYear), $([System.Math]::Floor($([System.DateTime]::Now.TimeOfDay.TotalMinutes)))))</VersionSuffix>
+    -->
+    <!--<Authors></Authors>-->
+    <!--<Owners></Owners>-->
+    <Title>Egonsoft.HU DependencyInjection Extensions for Serilog (Autofac)</Title>
+    <Description>A dependency module (derived from Autofac.Module) that enables injecting a contextual Serilog logger so that you can avoid calling Log.Logger.ForContext&lt;T&gt;() manually.</Description>
+    <Summary>A dependency module (derived from Autofac.Module) that enables injecting a contextual Serilog logger so that you can avoid calling Log.Logger.ForContext&lt;T&gt;() manually.</Summary>
+    <!--<Copyright></Copyright>-->
+    <!--<PackageRequireLicenseAcceptance></PackageRequireLicenseAcceptance>-->
+    <!--<PackageLicenseExpression></PackageLicenseExpression>-->
+    <PackageProjectUrl>https://github.com/gcsizmadia/dependencyinjection-autofac-serilog</PackageProjectUrl>
+    <!--<PackageIcon></PackageIcon>-->
+    <!--<PackageIconUrl></PackageIconUrl>-->
+    <!--<PackageReadmeFile></PackageReadmeFile>-->
+    <PackageTags>$(PackageTags) extensions extension dependencyinjection di ioc autofac module logging serilog ilogger</PackageTags>
+    <PackageReleaseNotes>Please visit https://github.com/gcsizmadia/dependencyinjection-autofac-serilog/releases to view the release notes.</PackageReleaseNotes>
+    <!--<PublishRepositoryUrl></PublishRepositoryUrl>-->
+    <!--<RepositoryUrl></RepositoryUrl>-->
+    <!--<RepositoryType></RepositoryType>-->
+    <!--<RepositoryBranch></RepositoryBranch>-->
+    <!--<RepositoryCommit></RepositoryCommit>-->
+    <!--<PackageType></PackageType>-->
+    <!--<DevelopmentDependency></DevelopmentDependency>-->
+    <!--<MinClientVersion></MinClientVersion>-->
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Autofac" Version="9.3.5" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
+    <PackageReference Include="Serilog" Version="4.4.2" />
+  </ItemGroup>
+</Project>
