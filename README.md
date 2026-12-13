@@ -1,24 +1,47 @@
-# Egonsoft.HU Serilog Logging Extensions for Autofac
+﻿# Egonsoft.HU DependencyInjection Extensions for Serilog (Autofac)
 
-[![GitHub](https://img.shields.io/github/license/gcsizmadia/EgonsoftHU.Extensions.Logging.Serilog.Autofac?label=License)](https://opensource.org/licenses/MIT)
-[![Nuget](https://img.shields.io/nuget/v/EgonsoftHU.Extensions.Logging.Serilog.Autofac?label=NuGet)](https://www.nuget.org/packages/EgonsoftHU.Extensions.Logging.Serilog.Autofac)
-[![Nuget](https://img.shields.io/nuget/dt/EgonsoftHU.Extensions.Logging.Serilog.Autofac?label=Downloads)](https://www.nuget.org/packages/EgonsoftHU.Extensions.Logging.Serilog.Autofac)
+[![GitHub](https://img.shields.io/github/license/gcsizmadia/dependencyinjection-autofac-serilog?label=License)](https://opensource.org/licenses/MIT)
+[![Nuget](https://img.shields.io/nuget/v/EgonsoftHU.Extensions.DependencyInjection.Autofac.Serilog?label=NuGet)](https://www.nuget.org/packages/EgonsoftHU.Extensions.DependencyInjection.Autofac.Serilog)
+[![Nuget](https://img.shields.io/nuget/dt/EgonsoftHU.Extensions.DependencyInjection.Autofac.Serilog?label=Downloads)](https://www.nuget.org/packages/EgonsoftHU.Extensions.DependencyInjection.Autofac.Serilog)
 
-A dependency module (derived from Autofac.Module) that enables injecting a contextual `Serilog` logger so that you can avoid calling `Log.Logger.ForContext<T>()` manually.
-
-## Table of Contents
-
-- [Introduction](#introduction)
-- [Releases](#releases)
-- [Summary](#summary)
-  - [Attribute filtering](#attribute-filtering)
-- [Instructions](#instructions)
-  - [Usage option #1 - Register the module explicitly](#usage-option-1---register-the-module-explicitly)
-  - [Usage option #2 - Register the module implicitly by using `EgonsoftHU.Extensions.DependencyInjection.Autofac` nuget package](#usage-option-2---register-the-module-implicitly-by-using-egonsofthuextensionsdependencyinjectionautofac-nuget-package)
+A dependency module (derived from `Autofac.Module`) that enables injecting a contextual `Serilog` logger so that you can avoid calling `Log.Logger.ForContext<T>()` manually.
 
 ## Introduction
 
-The motivation behind this project is to enable the constructor injection of a contextual Serilog logger.
+The motivation behind this project is to enable the constructor injection of a contextual Serilog logger using Autofac.
+
+## Releases
+
+You can download the package from **nuget.org**: [EgonsoftHU.Extensions.DependencyInjection.Autofac.Serilog](https://www.nuget.org/packages/EgonsoftHU.Extensions.DependencyInjection.Autofac.Serilog)
+
+You can find the release notes [here](https://github.com/gcsizmadia/dependencyinjection-autofac-serilog/releases).
+
+[Releases](RELEASES.md) under active support or development:
+
+|Version|Release Date|Latest Patch Version|Latest Autofac version|End of Support|Targets|
+|-|-|-|-|-|
+|10.9|2026-12-14|10.9.0|9.3.5|2028-11-14|`net8.0`, `net9.0`, `net10.0`<br/>`net472`<br/>`netstandard2.0`, `netstandard2.1`|
+
+**Please note:** Starting with major version 10:
+- New major versions will be created when new .NET version is available, currently .NET 10.
+- New minor versions will be created when new major Autofac version is available, currently Autofac 9.
+- The `PackageId` has been changed:
+  - Previous ID: `EgonsoftHU.Extensions.Logging.Serilog.Autofac`
+  - Current ID: `EgonsoftHU.Extensions.DependencyInjection.Autofac.Serilog`
+
+## Summary
+
+This package uses `Autofac` features so that you can use the `Serilog.ILogger` interface type for injection.
+
+The following extensions methods from `Serilog.Extensions.Hosting` nuget package registers the `Serilog.ILogger` service type:
+- `IHostBuilder.UseSerilog()`
+- `IServiceCollection.AddSerilog()`
+
+However, the injected logger instance will be non-contextual. (i.e. no "SourceContext" log event property set)
+
+The `EgonsoftHU.Extensions.DependencyInjection.SerilogAutofacDependencyModule` inserts a middleware into the Autofac DI pipeline that
+receives the parameter's declaring type so that a contextual `Serilog.ILogger` instance can be constructed
+either using the above registration (if present) or using the globally-shared logger (`Log.Logger`).
 
 So instead of initializing the private field manually:
 ```C#
@@ -34,7 +57,7 @@ public class MyService
 }
 ```
 
-We can simply inject the `ILogger` interface type and still get the same contextual Serilog logger instance:
+You may simply inject the `Serilog.ILogger` interface type and still get the same contextual `Serilog` logger instance:
 ```C#
 using Serilog;
 
@@ -49,145 +72,114 @@ public class MyService
 }
 ```
 
-## Releases
+## Keyed services
 
-You can download the package from [nuget.org](https://www.nuget.org/).
-- [EgonsoftHU.Extensions.Logging.Serilog.Autofac 4.1.0](https://www.nuget.org/packages/EgonsoftHU.Extensions.Logging.Serilog.Autofac/4.1.0)
-- [EgonsoftHU.Extensions.Logging.Serilog.Autofac 5.1.0](https://www.nuget.org/packages/EgonsoftHU.Extensions.Logging.Serilog.Autofac/5.1.0)
-- [EgonsoftHU.Extensions.Logging.Serilog.Autofac 6.1.0](https://www.nuget.org/packages/EgonsoftHU.Extensions.Logging.Serilog.Autofac/6.1.0)
+The dependency module skips parameters that requires a keyed service to be resolved.
 
-**Please note:** Each package version reflects the major version of the referenced Autofac nuget package as below.
-
-|EgonsoftHU.Extensions.Logging.Serilog.Autofac|Autofac|
-|:-:|:-:|
-|4.0.0 - 4.1.0|4.9.4|
-|5.0.0 - 5.1.0|5.2.0|
-|6.0.0|6.3.0|
-|6.0.1 - 6.1.0|6.4.0|
-
-You can find the release notes [here](https://github.com/gcsizmadia/EgonsoftHU.Extensions.Logging.Serilog.Autofac/releases).
-
-## Summary
-
-These packages use Autofac features so that you can use the `ILogger` interface type for injection instead of manually initializing the private field by calling `Log.Logger.ForContext<TCategoryName>()`.
-
-### Attribute filtering
-
-If you apply `KeyFilterAttribute` to your constructor's `ILogger` parameter then you have to register an instance of `ILogger` as a keyed service.
+Parameters with following attributes will be ignored:
+- `Autofac.Features.AttributeFilters.KeyFilterAttribute`
+- `Microsoft.Extensions.DependencyInjection.FromKeyedServicesAttribute`, except if its parameter is `null`
 
 ```C#
 using Autofac.Features.AttributeFilters;
+
+using Microsoft.Extensions.DependencyInjection;
 
 using Serilog;
 
 public class MyService
 {
     private readonly ILogger logger;
-    private readonly ILogger keyedLogger;
+    private readonly ILogger mediUnkeyedLogger;
+    private readonly ILogger mediKeyedLogger;
+    private readonly ILogger autofacKeyedLogger;
 
-    public MyService(ILogger logger, [KeyFilter("Custom")] ILogger logger)
+    public MyService(
+        ILogger logger,
+
+        [FromKeyedServices(null)]
+        ILogger mediUnkeyedLogger,
+
+        [FromKeyedServices("MicrosoftKey")]
+        ILogger mediKeyedLogger,
+
+        [KeyFilter("AutofacKey")]
+        ILogger autofacKeyedLogger,
+    )
     {
-        // This will be resolved by this Autofac module.
+        // These will be resolved by the 'SerilogAutofacDependencyModule'.
         this.logger = logger;
+        this.mediUnkeyedLogger = mediUnkeyedLogger;
 
-        // This will NOT be resolved by this Autofac module.
+        // These will NOT be resolved by the 'SerilogAutofacDependencyModule'.
         // You have to register an instance of ILogger as a keyed service.
         // Do not forget to call WithAttributeFiltering() when registering MyService type.
-        this.keyedLogger = keyedLogger;
+        this.mediKeyedLogger = mediKeyedLogger;
+        this.autofacKeyedLogger = autofacKeyedLogger;
     }
 }
 ```
 
 ## Instructions
 
-***First***, determine which version of the Autofac nuget package you use. If you do not use it yet then I suggest using the latest (as of writing 6.4.0) version.
+Register the `SerilogAutofacDependencyModule` into the Autofac container.
 
-***Next***, install the latest version of the matching major version of the *EgonsoftHU.Extensions.Logging.Serilog.Autofac* [NuGet package](https://www.nuget.org/packages/EgonsoftHU.Extensions.Logging.Serilog.Autofac).
-
-.NET CLI:
-```
-dotnet add package EgonsoftHU.Extensions.Logging.Serilog.Autofac --version 6.0.1
-```
-
-Package Manager:
-```pwsh
-Install-Package EgonsoftHU.Extensions.Logging.Serilog.Autofac -Version 6.0.1
-```
-
-***Next***, add `ConfigureContainer<ContainerBuilder>()` to the Generic Host in `CreateHostBuilder()`.
 ```C#
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
 
-namespace YourCompany.YourProduct.WebApi
-{
-    public class Program
-    {
-        // rest omitted for clarity
+using EgonsoftHU.Extensions.DependencyInjection;
 
-        static IHostBuilder CreateHostBuilder(string[] args)
-        {
-            return
-                Host.CreateDefaultBuilder(args)
-                    .ConfigureWebHostDefaults(
-                        webHostBuilder =>
-                        {
-                            webHostBuilder.UseStartup<Startup>();
-                        }
-                    )
-                    .UseServiceProviderFactory(new AutofacServiceProviderFactory())
-                    .ConfigureContainer<ContainerBuilder>( // <-- Add this method call
-                        builder =>
-                        {
-                            // here comes the magic
-                        }
-                    );
-        }
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+
+builder.Host.UseSerilog();
+
+builder.Host.UseServiceProviderFactory(
+    new AutofacServiceProviderFactory(
+        containerBuilder => containerBuilder.RegisterModule<SerilogAutofacDependencyModule>()
+    )
+);
+```
+
+**Alternatively**, register the module implicitly by using `EgonsoftHU.Extensions.DependencyInjection.Autofac` nuget package.
+
+```C#
+using EgonsoftHU.Extensions.DependencyInjection;
+
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+
+using Serilog;
+
+namespace Company.Product.WebApi;
+
+class Program
+{
+    public static void Main(string[] args)
+    {
+        WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+
+        builder.Host.UseSerilog();
+
+        // Step #1
+        // - Configure the assembly registry.
+        // - This implicitly registers all referenced EgonsoftHU.*.dll assemblies
+        AssemblyRegistry.UseDefault(nameof(Company));
+
+        // Step #2
+        // - Use the decorated AutofacServiceProviderFactory from the
+        //   EgonsoftHU.Extensions.DependencyInjection.Autofac nuget package
+        // - This will register all Autofac modules that can be found in the assembly registry,
+        //   including 'SerilogAutofacDependencyModule' in this nuget package.
+        builder.Host.UseServiceProviderFactory(
+            AutofacServiceProviderFactoryBuilder.CreateDefault().BuildFactoryDelegate()
+        );
     }
 }
 ```
 
-***Alternatively***, you can add `ConfigureContainer(ContainerBuilder builder)` to your `Startup.cs` file.
-
-```C#
-using Autofac;
-
-using EgonsoftHU.Extensions.DependencyInjection.Autofac;
-
-namespace YourCompany.YourProduct.WebApi
-{
-    public class Startup
-    {
-        // rest omitted for clarity.
-
-        public void ConfigureContainer(ContainerBuilder builder) // <-- Add this method
-        {
-            // here comes the magic
-        }
-    }
-}
-```
-
-***Finally***, replace the `// here comes the magic` comment with one of the usage options.
-
-### Usage option #1 - Register the module explicitly
-
-```C#
-builder.RegisterModule<EgonsoftHU.Extensions.Logging.Serilog.Autofac.DependencyModule>();
-```
-
-### Usage option #2 - Register the module implicitly by using `EgonsoftHU.Extensions.DependencyInjection.Autofac` nuget package
-
-```C#
-// Step #1: Configure assembly registry
-//
-// Add nameof(EgonsoftHU) as an additional assembly file name prefix.
-builder.UseDefaultAssemblyRegistry(nameof(YourCompany), nameof(EgonsoftHU));
-
-// Step #2: Register the module that will discover and register all other modules.
-//
-// This will register EgonsoftHU.Extensions.Logging.Serilog.Autofac.DependencyModule as well.
-builder.RegisterModule<EgonsoftHU.Extensions.DependencyInjection.Autofac.DependencyModule>();
-```
-
-Click [here](https://github.com/gcsizmadia/EgonsoftHU.Extensions.DependencyInjection.Autofac) to learn more about the `EgonsoftHU.Extensions.DependencyInjection.Autofac` nuget package.
+Click [here](https://github.com/gcsizmadia/dependencyinjection-autofac) to learn more about
+the `EgonsoftHU.Extensions.DependencyInjection.Autofac` nuget package.
