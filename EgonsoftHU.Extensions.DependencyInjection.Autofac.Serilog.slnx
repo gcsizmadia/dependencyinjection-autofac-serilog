@@ -9,4 +9,5 @@
     <File Path="README.md" />
   </Folder>
   <Project Path="src/EgonsoftHU.Extensions.DependencyInjection.Autofac.Serilog/EgonsoftHU.Extensions.DependencyInjection.Autofac.Serilog.csproj" />
+  <Project Path="tests/EgonsoftHU.Extensions.DependencyInjection.UnitTests/EgonsoftHU.Extensions.DependencyInjection.UnitTests.csproj" Id="a26bc91c-dff7-4e62-9654-c07d10e7b869" />
 </Solution>
