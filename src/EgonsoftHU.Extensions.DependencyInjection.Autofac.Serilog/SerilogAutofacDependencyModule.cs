@@ -23,9 +23,16 @@ namespace EgonsoftHU.Extensions.DependencyInjection
     /// A dependency module (derived from <see cref="Module"/>) that enables injecting
     /// a contextual logger (<see cref="ILogger"/>) using <see cref="ILogger.ForContext(Type)"/>.
     /// </summary>
+    /// <remarks>
+    /// This will only resolve an <see cref="ILogger"/> instance if the parameter:
+    /// <list type="bullet">
+    /// <item>has no <see cref="KeyFilterAttribute"/> applied, and</item>
+    /// <item>has either no <see cref="FromKeyedServicesAttribute"/> applied or <see cref="FromKeyedServicesAttribute.Key"/> is <see langword="null"/></item>
+    /// </list>
+    /// </remarks>
     public class SerilogAutofacDependencyModule : Module
     {
-        private static readonly ResolvedParameter LoggerParameter =
+        private static readonly ResolvedParameter NonKeyedLoggerParameter =
             new(
                 (parameter, context) =>
                 {
@@ -34,7 +41,7 @@ namespace EgonsoftHU.Extensions.DependencyInjection
                         &&
                         parameter.GetCustomAttribute<KeyFilterAttribute>() is null
                         &&
-                        parameter.GetCustomAttribute<FromKeyedServicesAttribute>() is null;
+                        parameter.GetCustomAttribute<FromKeyedServicesAttribute>()?.Key is null;
                 },
                 (parameter, context) =>
                 {
@@ -61,7 +68,7 @@ namespace EgonsoftHU.Extensions.DependencyInjection
                     MiddlewareInsertionMode.StartOfPhase,
                     (context, next) =>
                     {
-                        var parameters = new List<Parameter>(context.Parameters) { LoggerParameter };
+                        var parameters = new List<Parameter>(context.Parameters) { NonKeyedLoggerParameter };
 
                         context.ChangeParameters(parameters.AsReadOnly());
 
