@@ -18,11 +18,13 @@ namespace EgonsoftHU.Extensions.DependencyInjection.UnitTests
                 .InstancePerDependency()
                 .WithAttributeFiltering();
 
+#if NET472_OR_GREATER
             builder
                 .RegisterType<NetFrameworkTestService>()
                 .AsSelf()
                 .InstancePerDependency()
                 .WithAttributeFiltering();
+#endif
 
             builder
                 .Register((context, parameter) => Log.Logger.ForContext(Constants.LoggerIdPropertyName, Constants.LoggerIdAutofac))

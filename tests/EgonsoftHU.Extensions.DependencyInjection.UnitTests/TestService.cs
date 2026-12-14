@@ -30,15 +30,9 @@ namespace EgonsoftHU.Extensions.DependencyInjection.UnitTests
                     .ForContext(Constants.TestServiceIdPropertyName, Id)
                     .ForContext(Constants.LoggerIdPropertyName, Constants.LoggerIdManuallyInitialized);
 
-            Logger =
-                logger
-                    ?.ForContext(Constants.TestServiceIdPropertyName, Id)
-                    .ForContext(Constants.LoggerIdPropertyName, Constants.LoggerIdGlobalHost);
+            Logger = logger?.ForContext(Constants.TestServiceIdPropertyName, Id);
 
-            MediUnkeyedLogger =
-                mediUnkeyedLogger
-                    ?.ForContext(Constants.TestServiceIdPropertyName, Id)
-                    .ForContext(Constants.LoggerIdPropertyName, Constants.LoggerIdGlobalHost);
+            MediUnkeyedLogger = mediUnkeyedLogger?.ForContext(Constants.TestServiceIdPropertyName, Id);
 
             MediKeyedLogger = mediKeyedLogger?.ForContext(Constants.TestServiceIdPropertyName, Id);
 

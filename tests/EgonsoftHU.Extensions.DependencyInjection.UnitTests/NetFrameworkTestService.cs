@@ -1,6 +1,7 @@
 ﻿// Copyright © 2022-2026 Gabor Csizmadia
 // This code is licensed under MIT license (see LICENSE for details)
 
+#if NET472_OR_GREATER
 using System;
 
 using Autofac.Features.AttributeFilters;
@@ -45,3 +46,4 @@ namespace EgonsoftHU.Extensions.DependencyInjection.UnitTests
         public ILogger LoggerManuallyInitialized { get; }
     }
 }
+#endif
