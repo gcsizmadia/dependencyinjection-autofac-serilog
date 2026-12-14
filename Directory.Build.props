@@ -18,11 +18,4 @@ This code is licensed under MIT license (see LICENSE for details)
 
   <Import Project="$(EgonsoftHUCommonPropsFile)" Condition="Exists('$(EgonsoftHUCommonPropsFile)')" />
 
-  <ItemGroup Condition="'$(ProjectFolder)' == 'test' And '$(MSBuildProjectName)' != 'EgonsoftHU.Extensions.Logging.Serilog.Autofac.UnitTests'">
-    <AssemblyAttribute Include="Xunit.TestFrameworkAttribute">
-      <_Parameter1>EgonsoftHU.Extensions.Logging.Serilog.Autofac.UnitTests.AutofacLoggingTestFramework</_Parameter1>
-      <_Parameter2>$(MSBuildProjectName)</_Parameter2>
-    </AssemblyAttribute>
-  </ItemGroup>
-
 </Project>

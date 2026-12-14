@@ -5,6 +5,8 @@ namespace EgonsoftHU.Extensions.DependencyInjection.UnitTests
 {
     internal static class Constants
     {
+        internal const string TestServiceIdPropertyName = "TestServiceId";
+
         internal const string SourceContextPropertyName = "SourceContext";
 
         internal const string LoggerIdPropertyName = "LoggerId";
@@ -12,6 +14,8 @@ namespace EgonsoftHU.Extensions.DependencyInjection.UnitTests
         internal const string LoggerIdGlobalBootstrap = "GlobalBootstrap";
 
         internal const string LoggerIdGlobalHost = "GlobalHost";
+
+        internal const string LoggerIdManuallyInitialized = "ManuallyInitialized";
 
         internal const string LoggerIdAutofac = "Autofac";
 

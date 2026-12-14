@@ -2,6 +2,7 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using Autofac;
@@ -17,35 +18,23 @@ using Xunit;
 
 namespace EgonsoftHU.Extensions.DependencyInjection.UnitTests
 {
+    [Collection(nameof(LoggingCollectionFixture))]
     public sealed class HostLoggerInjectionTests : IAsyncLifetime
     {
         private IHost? host;
 
-        public async Task InitializeAsync()
+        private readonly LoggingFixture fixture;
+
+        public HostLoggerInjectionTests(LoggingFixture fixture)
         {
-            var sink = new TestLogEventSink();
+            this.fixture = fixture;
+        }
 
-            var loggerConfiguration = new LoggerConfiguration();
-
-            Log.Logger =
-                loggerConfiguration
-                    .MinimumLevel.Information()
-                    .MinimumLevel.Override(nameof(Microsoft), LogEventLevel.Error)
-                    .WriteTo.Sink(sink)
-                    .Enrich.WithProperty(Constants.LoggerIdPropertyName, Constants.LoggerIdGlobalBootstrap)
-                    .CreateBootstrapLogger();
-
-            ILogger bootstrapLogger = Log.Logger.ForContext<HostLoggerInjectionTests>();
+        public async ValueTask InitializeAsync()
+        {
+            ILogger bootstrapLogger = fixture.Logger.ForContext<HostLoggerInjectionTests>();
 
             IHostBuilder builder = Host.CreateDefaultBuilder();
-
-            builder.ConfigureServices(
-                services =>
-                {
-                    services.AddSingleton(sink);
-                    services.AddKeyedSingleton(Constants.LoggerIdGlobalBootstrap, bootstrapLogger);
-                }
-            );
 
             builder
                 .UseSerilog(
@@ -54,7 +43,7 @@ namespace EgonsoftHU.Extensions.DependencyInjection.UnitTests
                         loggerConfiguration
                             .MinimumLevel.Information()
                             .MinimumLevel.Override(nameof(Microsoft), LogEventLevel.Error)
-                            .WriteTo.Sink(sink)
+                            .WriteTo.Sink(fixture.Sink)
                             .Enrich.WithProperty(Constants.LoggerIdPropertyName, Constants.LoggerIdGlobalHost);
                     },
                     preserveStaticLogger: true
@@ -65,6 +54,11 @@ namespace EgonsoftHU.Extensions.DependencyInjection.UnitTests
                         {
                             containerBuilder.RegisterModule<SerilogAutofacDependencyModule>();
                             containerBuilder.RegisterModule<DependencyModule>();
+
+                            containerBuilder
+                                .RegisterInstance(bootstrapLogger)
+                                .Keyed<ILogger>(Constants.LoggerIdGlobalBootstrap)
+                                .SingleInstance();
                         }
                     )
                 );
@@ -74,7 +68,7 @@ namespace EgonsoftHU.Extensions.DependencyInjection.UnitTests
             await host.StartAsync();
         }
 
-        public async Task DisposeAsync()
+        public async ValueTask DisposeAsync()
         {
             if (host is null)
             {
@@ -83,6 +77,7 @@ namespace EgonsoftHU.Extensions.DependencyInjection.UnitTests
 
             await host.StopAsync();
             await host.WaitForShutdownAsync();
+            host.Dispose();
         }
 
         [Fact]
@@ -94,7 +89,7 @@ namespace EgonsoftHU.Extensions.DependencyInjection.UnitTests
             }
 
             // Arrange
-            TestLogEventSink sink = host.Services.GetRequiredService<TestLogEventSink>();
+            TestLogEventSink sink = fixture.Sink;
             TestService testService = host.Services.GetRequiredService<TestService>();
             ILogger bootstrapLogger = host.Services.GetRequiredKeyedService<ILogger>(Constants.LoggerIdGlobalBootstrap);
             string expectedBootstrapSourceContext = typeof(HostLoggerInjectionTests).FullName!;
@@ -102,7 +97,7 @@ namespace EgonsoftHU.Extensions.DependencyInjection.UnitTests
             string expectedKeyedSourceContext = String.Empty;
 
             // Act
-            bootstrapLogger.Information(String.Empty);
+            bootstrapLogger.ForContext(Constants.TestServiceIdPropertyName, testService.Id).Information(String.Empty);
             testService.Logger?.Information(String.Empty);
             testService.LoggerManuallyInitialized.Information(String.Empty);
             testService.MediUnkeyedLogger?.Information(String.Empty);
@@ -110,16 +105,20 @@ namespace EgonsoftHU.Extensions.DependencyInjection.UnitTests
             testService.AutofacKeyedLogger?.Information(String.Empty);
 
             // Assert
-            Assert.Equal(6, sink.SourceContexts.Count);
+            Assert.Contains(testService.Id, sink.Events.Keys);
+
+            KeyValuePair<string, List<TestLogEventInfo>> kvp = Assert.Single(sink.Events, kvp => kvp.Key == testService.Id);
+
+            Assert.Equal(6, kvp.Value.Count);
 
             Assert.Collection(
-                sink.SourceContexts,
-                actualSourceContext => Assert.Equal(expectedBootstrapSourceContext, actualSourceContext),
-                actualSourceContext => Assert.Equal(expectedNonKeyedSourceContext, actualSourceContext),
-                actualSourceContext => Assert.Equal(expectedNonKeyedSourceContext, actualSourceContext),
-                actualSourceContext => Assert.Equal(expectedNonKeyedSourceContext, actualSourceContext),
-                actualSourceContext => Assert.Equal(expectedKeyedSourceContext, actualSourceContext),
-                actualSourceContext => Assert.Equal(expectedKeyedSourceContext, actualSourceContext)
+                kvp.Value,
+                logEvent => Assert.Equal(expectedBootstrapSourceContext, logEvent.SourceContext),
+                logEvent => Assert.Equal(expectedNonKeyedSourceContext, logEvent.SourceContext),
+                logEvent => Assert.Equal(expectedNonKeyedSourceContext, logEvent.SourceContext),
+                logEvent => Assert.Equal(expectedNonKeyedSourceContext, logEvent.SourceContext),
+                logEvent => Assert.Equal(expectedKeyedSourceContext, logEvent.SourceContext),
+                logEvent => Assert.Equal(expectedKeyedSourceContext, logEvent.SourceContext)
             );
         }
 
@@ -132,29 +131,33 @@ namespace EgonsoftHU.Extensions.DependencyInjection.UnitTests
             }
 
             // Arrange
-            TestLogEventSink sink = host.Services.GetRequiredService<TestLogEventSink>();
+            TestLogEventSink sink = fixture.Sink;
             TestService testService = host.Services.GetRequiredService<TestService>();
             ILogger bootstrapLogger = host.Services.GetRequiredKeyedService<ILogger>(Constants.LoggerIdGlobalBootstrap);
 
             // Act
-            bootstrapLogger.Information(String.Empty);
-            testService.Logger?.Information(String.Empty);
-            testService.LoggerManuallyInitialized.Information(String.Empty);
-            testService.MediUnkeyedLogger?.Information(String.Empty);
-            testService.MediKeyedLogger?.Information(String.Empty);
-            testService.AutofacKeyedLogger?.Information(String.Empty);
+            bootstrapLogger.ForContext(Constants.TestServiceIdPropertyName, testService.Id).Information(Guid.NewGuid().ToString());
+            testService.LoggerManuallyInitialized.Information(Guid.NewGuid().ToString());
+            testService.Logger?.Information(Guid.NewGuid().ToString());
+            testService.MediUnkeyedLogger?.Information(Guid.NewGuid().ToString());
+            testService.MediKeyedLogger?.Information(Guid.NewGuid().ToString());
+            testService.AutofacKeyedLogger?.Information(Guid.NewGuid().ToString());
 
             // Assert
-            Assert.Equal(6, sink.SourceContexts.Count);
+            Assert.Contains(testService.Id, sink.Events.Keys);
+
+            KeyValuePair<string, List<TestLogEventInfo>> kvp = Assert.Single(sink.Events, kvp => kvp.Key == testService.Id);
+
+            Assert.Equal(6, kvp.Value.Count);
 
             Assert.Collection(
-                sink.LoggerIds,
-                actualLoggerId => Assert.Equal(Constants.LoggerIdGlobalBootstrap, actualLoggerId),
-                actualLoggerId => Assert.Equal(Constants.LoggerIdGlobalHost, actualLoggerId),
-                actualLoggerId => Assert.Equal(Constants.LoggerIdGlobalHost, actualLoggerId),
-                actualLoggerId => Assert.Equal(Constants.LoggerIdGlobalHost, actualLoggerId),
-                actualLoggerId => Assert.Equal(Constants.LoggerIdMEDI, actualLoggerId),
-                actualLoggerId => Assert.Equal(Constants.LoggerIdAutofac, actualLoggerId)
+                kvp.Value,
+                logEvent => Assert.Equal(Constants.LoggerIdGlobalBootstrap, logEvent.LoggerId),
+                logEvent => Assert.Equal(Constants.LoggerIdManuallyInitialized, logEvent.LoggerId),
+                logEvent => Assert.Equal(Constants.LoggerIdGlobalHost, logEvent.LoggerId),
+                logEvent => Assert.Equal(Constants.LoggerIdGlobalHost, logEvent.LoggerId),
+                logEvent => Assert.Equal(Constants.LoggerIdMEDI, logEvent.LoggerId),
+                logEvent => Assert.Equal(Constants.LoggerIdAutofac, logEvent.LoggerId)
             );
         }
 
@@ -167,17 +170,22 @@ namespace EgonsoftHU.Extensions.DependencyInjection.UnitTests
             }
 
             // Arrange
-            TestLogEventSink sink = host.Services.GetRequiredService<TestLogEventSink>();
+            TestLogEventSink sink = fixture.Sink;
             ILogger logger = host.Services.GetRequiredService<ILogger>();
             string expectedSourceContext = String.Empty;
             string expectedLoggerId = Constants.LoggerIdGlobalHost;
+            string testCaseId = Guid.NewGuid().ToString();
 
             // Act
-            logger.Information(String.Empty);
+            logger.ForContext(Constants.TestServiceIdPropertyName, testCaseId).Information(Guid.NewGuid().ToString());
 
             // Assert
-            Assert.Single(sink.SourceContexts, expectedSourceContext);
-            Assert.Single(sink.LoggerIds, expectedLoggerId);
+            Assert.Contains(testCaseId, sink.Events.Keys);
+
+            KeyValuePair<string, List<TestLogEventInfo>> kvp = Assert.Single(sink.Events, kvp => kvp.Key == testCaseId);
+
+            Assert.Single(kvp.Value);
+            Assert.Single(kvp.Value, new TestLogEventInfo(expectedSourceContext, expectedLoggerId, testCaseId));
         }
     }
 }
