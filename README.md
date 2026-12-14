@@ -18,8 +18,8 @@ You can find the release notes [here](https://github.com/gcsizmadia/dependencyin
 
 [Releases](RELEASES.md) under active support or development:
 
-|Version|Release Date|Latest Patch Version|Latest Autofac version|End of Support|Targets|
-|-|-|-|-|-|
+|Version|Release Date|Latest Patch Version|Autofac version|End of Support|Targets|
+|:-:|:-:|:-:|:-:|:-:|-|
 |10.9|2026-12-14|10.9.0|9.3.5|2028-11-14|`net8.0`, `net9.0`, `net10.0`<br/>`net472`<br/>`netstandard2.0`, `netstandard2.1`|
 
 **Please note:** Starting with major version 10:
