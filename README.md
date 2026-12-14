@@ -3,6 +3,7 @@
 [![GitHub](https://img.shields.io/github/license/gcsizmadia/dependencyinjection-autofac-serilog?label=License)](https://opensource.org/licenses/MIT)
 [![Nuget](https://img.shields.io/nuget/v/EgonsoftHU.Extensions.DependencyInjection.Autofac.Serilog?label=NuGet)](https://www.nuget.org/packages/EgonsoftHU.Extensions.DependencyInjection.Autofac.Serilog)
 [![Nuget](https://img.shields.io/nuget/dt/EgonsoftHU.Extensions.DependencyInjection.Autofac.Serilog?label=Downloads)](https://www.nuget.org/packages/EgonsoftHU.Extensions.DependencyInjection.Autofac.Serilog)
+[![Nuget](https://img.shields.io/nuget/dt/EgonsoftHU.Extensions.Logging.Serilog.Autofac?label=Downloads%20%28legacy%20package%29)](https://www.nuget.org/packages/EgonsoftHU.Extensions.Logging.Serilog.Autofac)
 
 A dependency module (derived from `Autofac.Module`) that enables injecting a contextual `Serilog` logger so that you can avoid calling `Log.Logger.ForContext<T>()` manually.
 
@@ -26,9 +27,9 @@ You can find the release notes [here](https://github.com/gcsizmadia/dependencyin
 **Please note:** Starting with major version 10:
 - New major versions will be created when new .NET version is available, currently .NET 10.
 - New minor versions will be created when new major Autofac version is available, currently Autofac 9.
-- The `PackageId` has been changed:
-  - Previous ID: `EgonsoftHU.Extensions.Logging.Serilog.Autofac`
-  - Current ID: `EgonsoftHU.Extensions.DependencyInjection.Autofac.Serilog`
+- The package has been renamed:
+  - Legacy package ID: `EgonsoftHU.Extensions.Logging.Serilog.Autofac`
+  - Current package ID: `EgonsoftHU.Extensions.DependencyInjection.Autofac.Serilog`
 
 ## Summary
 
