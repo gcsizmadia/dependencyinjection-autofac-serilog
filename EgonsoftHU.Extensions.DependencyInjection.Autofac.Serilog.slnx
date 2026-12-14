@@ -3,6 +3,7 @@
     <File Path=".editorconfig" />
     <File Path="Directory.Build.props" />
     <File Path="Directory.Build.targets" />
+    <File Path="src/app.manifest" />
   </Folder>
   <Folder Name="/00_Documents/">
     <File Path="LICENSE" />
